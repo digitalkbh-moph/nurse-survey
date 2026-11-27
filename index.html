@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แบบประเมินความพึงพอใจ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f6f8,#10161c);--surface:light-dark(#fff,#18212a);--ink:light-dark(#1b2733,#e6edf3);
+  --muted:light-dark(#5c6b7a,#9aa8b6);--line:light-dark(#dbe2e9,#2a3642);--accent:light-dark(#0f7a74,#3cc0b6);
+  --f5:#1e9a52;--f4:#7cbf3a;--f3:#e8b417;--f2:#ee7d22;--f1:#d63c2f;--face-ink:#1b2733;
+  --display:"Prompt",system-ui,sans-serif;--body:"Sarabun",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);padding:20px 16px 48px;overflow-x:clip}
+.wrap{max-width:1080px;margin:0 auto;display:grid;gap:18px}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance;line-height:1.3}
+.num{font-variant-numeric:tabular-nums}
+.setup{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.setup[hidden]{display:none}
+.field{display:grid;gap:4px}
+.field label{font-size:.85rem;color:var(--muted)}
+select,textarea,button,input{font:inherit;color:inherit}
+select,input[type=month]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:180px;min-height:44px;font-size:16px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--bg);border:0;padding:8px 14px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.status{margin-left:auto;font-size:.85rem;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 20px;display:grid;gap:22px;justify-items:center;text-align:center}
+.card h1{font-size:clamp(1.35rem,3vw,1.9rem);max-width:30ch}
+.who{color:var(--muted);margin:-12px 0 0}
+.faces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:100%;max-width:960px}
+.face{display:grid;justify-items:center;gap:8px;padding:14px 6px 12px;border:2px solid transparent;border-radius:16px;background:transparent;cursor:pointer;transition:transform .15s,background .15s}
+.face:hover{transform:translateY(-3px);background:var(--bg)}
+.face[aria-pressed="true"]{border-color:var(--c);background:var(--bg)}
+.face svg{width:100%;max-width:120px;height:auto}
+.face .t{font-family:var(--display);font-weight:600;font-size:clamp(.85rem,1.8vw,1.05rem);color:var(--c)}
+.face .s{font-size:.8rem;color:var(--muted)}
+.follow{width:100%;max-width:720px;display:grid;gap:12px;text-align:left}
+.follow[hidden],.thanks[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+textarea{width:100%;min-height:72px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);resize:vertical;font-size:16px}
+.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btn{border-radius:10px;padding:10px 22px;cursor:pointer;border:1px solid var(--line);background:var(--bg);min-height:44px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn:disabled{opacity:.6;cursor:wait}
+.thanks{display:grid;gap:8px;justify-items:center;padding:30px 10px}
+.thanks h2{font-size:1.7rem;color:var(--accent)}
+.results{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.results summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:1.1rem;min-height:32px}
+.results .in{display:grid;gap:14px;margin-top:14px}
+.bar-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.tile .l{font-size:.85rem;color:var(--muted)}
+.tile .v{font-family:var(--display);font-size:1.7rem;font-weight:600}
+.dist{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:150px 1fr 80px;gap:10px;align-items:center;font-size:.92rem}
+.bar{height:14px;background:var(--bg);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:7px}
+.note{font-size:.85rem;color:var(--muted);margin:0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:500}
+.r{text-align:right}
+.scroll{overflow-x:auto}
+@media (max-width:560px){.faces{gap:4px}.face{padding:8px 2px}.face .s{display:none}.row{grid-template-columns:110px 1fr 64px}.status{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.face{transition:none}.face:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="setup" id="setup" aria-label="ตั้งค่าสำหรับเจ้าหน้าที่">
+  <div class="field">
+    <label>ผู้ประเมิน</label>
+    <div class="seg" role="group" aria-label="กลุ่มผู้ประเมิน">
+      <button type="button" id="gExt" aria-pressed="true">ภายนอก (ผู้รับบริการ)</button>
+      <button type="button" id="gInt" aria-pressed="false">ภายใน (บุคลากร)</button>
+    </div>
+  </div>
+  <div class="field"><label for="unit">หน่วยงาน</label><select id="unit"></select></div>
+  <div class="field"><label for="sub">ประเภทผู้ตอบ</label><select id="sub"></select></div>
+  <span class="status" id="status"></span>
+</section>
+
+<section class="card" aria-live="polite">
+  <div id="ask" style="display:grid;gap:22px;justify-items:center;width:100%">
+    <h1 id="question"></h1>
+    <p class="who" id="who"></p>
+    <div class="faces" id="faces" role="group" aria-label="ระดับความพึงพอใจ"></div>
+    <div class="follow" id="follow" hidden>
+      <div class="field" id="subInline" hidden><label for="sub2">ท่านคือ</label><select id="sub2"></select></div>
+      <h3 id="followQ"></h3>
+      <div class="chips" id="chips"></div>
+      <label for="comment" class="note">ข้อเสนอแนะเพิ่มเติม</label>
+      <textarea id="comment" maxlength="500" placeholder="พิมพ์ความคิดเห็นของท่าน (ไม่บังคับ)"></textarea>
+      <div class="actions">
+        <button type="button" class="btn" id="cancel">เลือกใหม่</button>
+        <button type="button" class="btn primary" id="send">ส่งแบบประเมิน</button>
+      </div>
+    </div>
+  </div>
+  <div class="thanks" id="thanks" hidden>
+    <h2>ขอบคุณที่ร่วมประเมิน</h2>
+    <p class="note">ความคิดเห็นของท่านจะนำไปพัฒนาการพยาบาลให้ดียิ่งขึ้น</p>
+  </div>
+</section>
+
+<details class="results" id="results">
+  <summary>ผลสรุปความพึงพอใจ (สำหรับเจ้าหน้าที่)</summary>
+  <div class="in">
+    <p class="note">นับ "พึงพอใจ" จากระดับ 4–5 · เป้าหมาย ≥ ร้อยละ 80 · ข้อเสนอแนะดูได้ใน Google Sheet</p>
+    <div class="bar-row">
+      <div class="field"><label for="month">เดือน</label><input type="month" id="month"></div>
+      <button type="button" class="btn" id="reload">โหลดผลใหม่</button>
+      <span class="note" id="resStatus"></span>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="dist" id="dist"></div>
+    <div class="scroll"><table id="byUnit"></table></div>
+  </div>
+</details>
+
+</div>
+<script>
+{
+// ===== ตั้งค่า: วางลิงก์ Web app ของ Apps Script ตรงนี้ (ลงท้ายด้วย /exec) =====
+const SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_URL_HERE";
+
+const UNITS=["อุบัติเหตุ-ฉุกเฉิน","ผู้ป่วยนอก","อายุรกรรมชาย","อายุรกรรมหญิง","ศัลยกรรมชาย","ศัลยกรรมหญิง","กุมารเวชกรรม","ห้องคลอด","หลังคลอด","ไอซียู","ห้องผ่าตัด","วิสัญญี","พิเศษ 1","พิเศษ 2","ออร์โธปิดิกส์","ไตเทียม","ทารกแรกเกิดป่วย (NICU)","จ่ายกลาง"];
+const TARGET=80;
+const GROUPS={
+  ext:{q:"ท่านพึงพอใจต่อการบริการพยาบาลในครั้งนี้เพียงใด",
+    subs:["ผู้ป่วย","ญาติผู้ป่วย","ทีมสหวิชาชีพ","หน่วยงานเครือข่าย / รพ.สต."],
+    good:["พยาบาลยิ้มแย้ม สุภาพ","อธิบายชัดเจน เข้าใจง่าย","บริการรวดเร็ว","รู้สึกปลอดภัย ดูแลดี","สถานที่สะอาด"],
+    bad:["รอนาน","ได้รับข้อมูลไม่ชัดเจน","พฤติกรรมบริการไม่เหมาะสม","สถานที่ไม่สะดวก / ไม่สะอาด","ไม่ได้รับการดูแลตามที่ต้องการ"]},
+  int:{q:"ท่านพึงพอใจต่อการบริหารงานของกลุ่มการพยาบาลเพียงใด",
+    subs:["หัวหน้าหน่วยงาน","พยาบาลวิชาชีพ","พยาบาลเทคนิค / ผู้ช่วยพยาบาล","อื่น ๆ"],
+    good:["นโยบายชัดเจน","สื่อสารทั่วถึง","สนับสนุนอุปกรณ์เพียงพอ","ได้รับการพัฒนา / อบรม","รู้สึกมีขวัญกำลังใจ"],
+    bad:["อัตรากำลังไม่เพียงพอ","ข่าวสารล่าช้า ไม่ทั่วถึง","อุปกรณ์ไม่เพียงพอ","ขาดโอกาสพัฒนา","ประเมินผลไม่โปร่งใส"]}
+};
+const LEVELS=[
+  {v:5,t:"พึงพอใจมากที่สุด",s:"ดีมาก",c:"--f5",mouth:"M30 62 Q50 84 70 62",fill:true},
+  {v:4,t:"พึงพอใจ",s:"ดี",c:"--f4",mouth:"M32 64 Q50 76 68 64"},
+  {v:3,t:"เฉย ๆ",s:"ปานกลาง",c:"--f3",mouth:"M33 68 L67 68"},
+  {v:2,t:"ไม่ค่อยพึงพอใจ",s:"ควรปรับปรุง",c:"--f2",mouth:"M32 72 Q50 62 68 72"},
+  {v:1,t:"ไม่พึงพอใจ",s:"ต้องปรับปรุง",c:"--f1",mouth:"M30 76 Q50 58 70 76",brows:true}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const configured=/^https:\/\/script\.google\.com\/.+\/exec$/.test(SCRIPT_URL);
+
+// โหมด QR: ?unit=ห้องคลอด&g=ext  → ซ่อนแถบตั้งค่า ผู้ตอบเลือกประเภทเอง
+const qs=new URLSearchParams(location.search);
+const qrMode=UNITS.includes(qs.get("unit"));
+const saved=store.get("survey-setup",{});
+let group=qrMode?(qs.get("g")==="int"?"int":"ext"):(saved.group==="int"?"int":"ext");
+let picked=null,reasons=new Set();
+
+function faceSVG(L){
+  const brows=L.brows?`<path d="M27 37 L41 31 M73 37 L59 31" stroke="var(--face-ink)" stroke-width="4" stroke-linecap="round"/>`:"";
+  const mouth=L.fill?`<path d="${L.mouth} Z" fill="var(--face-ink)"/>`:`<path d="${L.mouth}" fill="none" stroke="var(--face-ink)" stroke-width="5" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="var(${L.c})"/>${brows}<circle cx="36" cy="44" r="6" fill="var(--face-ink)"/><circle cx="64" cy="44" r="6" fill="var(--face-ink)"/>${mouth}</svg>`;
+}
+function renderFaces(){
+  $("faces").innerHTML=LEVELS.map(L=>`<button type="button" class="face" style="--c:var(${L.c})" aria-pressed="${picked===L.v}" data-v="${L.v}">${faceSVG(L)}<span class="t">${L.t}</span><span class="s">${L.s}</span></button>`).join("");
+}
+function renderSetup(){
+  const G=GROUPS[group];
+  $("gExt").setAttribute("aria-pressed",group==="ext");$("gInt").setAttribute("aria-pressed",group==="int");
+  $("question").textContent=G.q;
+  const opts=G.subs.map(s=>`<option>${s}</option>`).join("");
+  $("sub").innerHTML=opts;$("sub2").innerHTML=opts;
+  if(!qrMode&&G.subs.includes(saved.sub))$("sub").value=saved.sub;
+  $("who").textContent=`หน่วยงาน${$("unit").value}`;
+}
+function saveSetup(){if(!qrMode){saved.group=group;saved.unit=$("unit").value;saved.sub=$("sub").value;store.set("survey-setup",saved)}}
+
+function pick(v){
+  picked=v;reasons.clear();$("comment").value="";renderFaces();
+  const G=GROUPS[group],list=v>=4?G.good:G.bad;
+  $("followQ").textContent=v>=4?"ท่านประทับใจเรื่องใด (เลือกได้หลายข้อ ไม่บังคับ)":v===3?"เรื่องใดที่ควรปรับปรุง (ไม่บังคับ)":"ท่านไม่พึงพอใจเรื่องใด (เลือกได้หลายข้อ ไม่บังคับ)";
+  $("chips").innerHTML=list.map(r=>`<button type="button" class="chip" aria-pressed="false">${r}</button>`).join("");
+  $("follow").hidden=false;$("follow").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function resetAsk(){picked=null;reasons.clear();$("comment").value="";$("follow").hidden=true;renderFaces()}
+
+// ===== ส่งข้อมูล: ถ้าเน็ตหลุด เก็บไว้ในเครื่องแล้วส่งซ้ำอัตโนมัติ =====
+async function post(rec){
+  // ไม่ตั้ง Content-Type เพื่อให้เป็น text/plain → ไม่ติด CORS preflight ของ Apps Script
+  const res=await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(rec)});
+  const j=await res.json();
+  if(!j.ok)throw new Error(j.error||"ส่งไม่สำเร็จ");
+}
+function pending(){return store.get("survey-pending",[])}
+function showStatus(){
+  const p=pending().length;
+  $("status").textContent=!configured?"ยังไม่ได้ใส่ลิงก์ Apps Script (โหมดทดลอง)":p?`รอส่ง ${p} รายการ (จะส่งอัตโนมัติเมื่อมีเน็ต)`:"พร้อมใช้งาน · บันทึกลง Google Sheet";
+}
+let flushing=false;
+async function flush(){
+  if(!configured||flushing)return;flushing=true;
+  let q=pending();
+  while(q.length){try{await post(q[0]);q.shift();store.set("survey-pending",q)}catch(e){break}}
+  flushing=false;showStatus();
+}
+async function send(){
+  if(!picked)return;
+  const rec={group,unit:$("unit").value,sub:qrMode?$("sub2").value:$("sub").value,score:picked,reasons:[...reasons],comment:$("comment").value.trim().slice(0,500),at:new Date().toISOString()};
+  $("send").disabled=true;
+  if(configured){
+    try{await post(rec)}catch(e){const q=pending();q.push(rec);store.set("survey-pending",q)}
+  }
+  $("send").disabled=false;showStatus();
+  $("ask").style.display="none";$("thanks").hidden=false;
+  setTimeout(()=>{$("thanks").hidden=true;$("ask").style.display="grid";resetAsk();window.scrollTo({top:0})},3000);
+}
+
+// ===== ผลสรุป (ดึงเฉพาะตัวเลขจาก Apps Script) =====
+async function loadResults(){
+  if(!configured){$("resStatus").textContent="ยังไม่ได้ใส่ลิงก์ Apps Script";return}
+  $("resStatus").textContent="กำลังโหลด…";
+  try{
+    const res=await fetch(`${SCRIPT_URL}?group=${group}&month=${encodeURIComponent($("month").value)}`);
+    const j=await res.json();if(!j.ok)throw new Error(j.error);
+    renderResults(j);$("resStatus").textContent=`อัปเดต ${esc(j.updated)}`;
+  }catch(e){$("resStatus").textContent="โหลดผลไม่สำเร็จ ลองใหม่อีกครั้ง"}
+}
+function renderResults(j){
+  const n=+j.n||0,dist=j.dist||{},by=j.byUnit||{};
+  const sat=(+dist[4]||0)+(+dist[5]||0),p=n?Math.round(sat/n*1000)/10:0;
+  const mean=n?LEVELS.reduce((a,L)=>a+L.v*(+dist[L.v]||0),0)/n:0;
+  const pass=n?(p>=TARGET?"ผ่านเป้า":"ต่ำกว่าเป้า"):"ยังไม่มีข้อมูล";
+  $("tiles").innerHTML=`
+    <div class="tile"><div class="l">ผู้ตอบ (${group==="ext"?"ภายนอก":"ภายใน"})</div><div class="v num">${n.toLocaleString()}</div></div>
+    <div class="tile"><div class="l">ร้อยละพึงพอใจ</div><div class="v num">${p}%</div></div>
+    <div class="tile"><div class="l">คะแนนเฉลี่ย (เต็ม 5)</div><div class="v num">${mean.toFixed(2)}</div></div>
+    <div class="tile"><div class="l">เทียบเป้า ${TARGET}%</div><div class="v" style="font-size:1.2rem;padding-top:8px;color:${n?(p>=TARGET?"var(--f5)":"var(--f1)"):"inherit"}">${pass}</div></div>`;
+  $("dist").innerHTML=LEVELS.map(L=>{const c=+dist[L.v]||0,w=n?c/n*100:0;
+    return `<div class="row"><span>${L.t}</span><div class="bar"><i style="width:${w}%;background:var(${L.c})"></i></div><span class="num r">${c} (${Math.round(w)}%)</span></div>`}).join("");
+  const units=[...new Set([...UNITS,...Object.keys(by)])];
+  $("byUnit").innerHTML=`<thead><tr><th>หน่วยงาน</th><th class="r">ผู้ตอบ</th><th class="r">ร้อยละพึงพอใจ</th></tr></thead><tbody>`+
+    units.map(u=>{const [c,s]=(by[u]||[0,0]).map(Number),pc=c?Math.round(s/c*1000)/10:null;
+      return `<tr><td>${esc(u)}</td><td class="r num">${c}</td><td class="r num" style="${pc!==null&&pc<TARGET?"color:var(--f1);font-weight:600":""}">${pc===null?"–":pc+"%"}</td></tr>`}).join("")+"</tbody>";
+}
+
+// ===== เริ่มต้น =====
+$("unit").innerHTML=UNITS.map(u=>`<option>${u}</option>`).join("");
+if(qrMode){$("unit").value=qs.get("unit");$("setup").hidden=true;$("subInline").hidden=false}
+else if(UNITS.includes(saved.unit))$("unit").value=saved.unit;
+const now=new Date();$("month").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+
+$("faces").addEventListener("click",e=>{const b=e.target.closest(".face");if(b)pick(+b.dataset.v)});
+$("chips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;
+  const on=c.getAttribute("aria-pressed")!=="true";c.setAttribute("aria-pressed",on);
+  on?reasons.add(c.textContent):reasons.delete(c.textContent)});
+$("unit").addEventListener("change",()=>{renderSetup();saveSetup()});
+$("sub").addEventListener("change",saveSetup);
+$("gExt").addEventListener("click",()=>{group="ext";renderSetup();resetAsk();saveSetup();if($("results").open)loadResults()});
+$("gInt").addEventListener("click",()=>{group="int";renderSetup();resetAsk();saveSetup();if($("results").open)loadResults()});
+$("cancel").addEventListener("click",resetAsk);
+$("send").addEventListener("click",send);
+$("results").addEventListener("toggle",()=>{if($("results").open)loadResults()});
+$("month").addEventListener("change",loadResults);
+$("reload").addEventListener("click",loadResults);
+window.addEventListener("online",flush);
+setInterval(flush,60000);
+
+renderSetup();renderFaces();showStatus();flush();
+}
+</script>
+</body>
+</html>
